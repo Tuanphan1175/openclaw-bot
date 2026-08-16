@@ -1,0 +1,57 @@
+name: oc-openclaw-bot
+services:
+  ai-bot:
+    build: .
+    container_name: openclaw-openclaw-bot
+    restart: always
+    env_file:
+      - ../../.env
+    depends_on:
+      - 9router
+    environment:
+      - HOME=/home/node/project/.openclaw
+      - OPENCLAW_HOME=/home/node/project/.openclaw
+      - OPENCLAW_STATE_DIR=/home/node/project/.openclaw
+      - OPENCLAW_ALLOW_INSECURE_PRIVATE_WS=1
+      - OPENCLAW_SETUP_OS=vps
+      - OPENCLAW_BROWSER_HOST_OS=vps
+      - OPENCLAW_GATEWAY_PORT=18793
+      - OPENCLAW_PORT=18793
+    tmpfs:
+      - /home/node/project/.openclaw/plugin-runtime-deps
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ../../.openclaw:/home/node/project/.openclaw
+      - ../../:/mnt/project
+      - openclaw-plugins:/home/node/project/.openclaw/npm
+    ports:
+      - "127.0.0.1:18793:18793"
+
+  9router:
+    image: node:22-slim
+    container_name: 9router-openclaw-bot
+    restart: always
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        npm install -g 9router@latest
+        node /tmp/patch-9router.js || true
+        node -e "const fs=require('fs'),path=require('path'); const DB_PATH='/root/.9router/db/data.sqlite'; const dir=path.dirname(DB_PATH); if(!fs.existsSync(dir))fs.mkdirSync(dir,{recursive:true}); try{ const {DatabaseSync}=require('node:sqlite'); const db=new DatabaseSync(DB_PATH); db.prepare('CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY CHECK (id = 1), data TEXT NOT NULL)').run(); const existing=db.prepare('SELECT * FROM settings WHERE id = 1').get(); if(!existing){ db.prepare('INSERT INTO settings (id, data) VALUES (1, ?)').run(JSON.stringify({requireLogin:true})); } db.close(); }catch(e){}" || true
+        node /tmp/sync.js > /tmp/sync.log 2>&1 &
+        exec 9router -n -l -H 0.0.0.0 -p 20130 --skip-update
+    environment:
+      - PORT=20130
+      - HOSTNAME=0.0.0.0
+      - CI=true
+    volumes:
+      - 9router-data:/root/.9router
+      - ./sync.js:/tmp/sync.js:ro
+      - ./patch-9router.js:/tmp/patch-9router.js:ro
+    ports:
+      - "127.0.0.1:20130:20130"
+
+volumes:
+  9router-data:
+  openclaw-plugins:

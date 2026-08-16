@@ -1,0 +1,63 @@
+{
+  "id": "learning-memory",
+  "name": "OpenClaw Learning Memory",
+  "description": "Always-on memory: a context engine that injects a curated MEMORY.md + USER.md into every agent turn (including group/channel sessions), so bots keep context and rules instead of forgetting them.",
+  "version": "0.1.1",
+  "author": "tuanminhhole",
+  "license": "MIT",
+  "homepage": "https://github.com/tuanminhhole/openclaw-learning-memory",
+  "kind": "context-engine",
+  "enabledByDefault": false,
+  "activation": {
+    "onStartup": true
+  },
+  "capabilityTags": [
+    "memory",
+    "context-engine",
+    "always-on"
+  ],
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "default": true,
+        "description": "Enable the always-on memory injection."
+      },
+      "charBudget": {
+        "type": "number",
+        "default": 6000,
+        "description": "Max characters of memory injected per turn (curated files + recent daily logs). Overflow is trimmed."
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "default": [
+          "MEMORY.md",
+          "USER.md"
+        ],
+        "description": "Curated workspace files (relative to the agent workspace) injected every turn, in order."
+      },
+      "memoryDir": {
+        "type": "string",
+        "default": "memory",
+        "description": "Directory (relative to workspace) holding real-time daily logs (memory/YYYY-MM-DD.md). Their most recent entries are injected so 'remember this' works instantly, before the dreaming cron folds them into MEMORY.md."
+      },
+      "recentDays": {
+        "type": "number",
+        "default": 2,
+        "description": "How many of the most recent daily log files to inject (0 to disable)."
+      },
+      "header": {
+        "type": "string",
+        "description": "Optional heading text placed above the injected memory block."
+      }
+    },
+    "additionalProperties": true
+  },
+  "skills": [],
+  "providers": [],
+  "channels": []
+}
