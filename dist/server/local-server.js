@@ -6746,7 +6746,7 @@ async function printRemoteAccessHint(uiPort) {
   console.log('');
 }
 
-export async function startLocalInstaller({ host = '127.0.0.1', preferredPort = 51789, openBrowser = true, projectDir = process.cwd() } = {}) {
+export async function startLocalInstaller({ host = '127.0.0.1', preferredPort = 51790, openBrowser = true, projectDir = process.cwd() } = {}) {
   const port = await findPort(host, preferredPort);
   activeUiHost = host;
   activeUiPort = port;

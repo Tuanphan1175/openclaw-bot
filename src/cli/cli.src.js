@@ -101,7 +101,7 @@ if (process.env.OPENCLAW_SETUP_WIZARD === 'true' || isLocalRepo() || hasBundledS
   await startLocalInstaller({
     openBrowser: !noOpen,
     host: hostArg ? hostArg.slice('--host='.length) : '127.0.0.1',
-    preferredPort: portArg ? Number(portArg.slice('--port='.length)) : 51789,
+    preferredPort: portArg ? Number(portArg.slice('--port='.length)) : 51790,
     projectDir: projectDir,
   });
 } else {

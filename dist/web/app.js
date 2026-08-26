@@ -134,7 +134,7 @@ function sidebarExtras() {
     <hr style="border: 0; border-top: 1px solid var(--hair); margin: 16px 0 20px 0; opacity: 0.6;" />
     <div class="sidebar-extra" style="margin-top: 0;">
       <div class="side-info side-author" style="text-align: center; background: transparent; border: none; box-shadow: none; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%;">
-        <p style="margin: 0 0 10px 0; font-weight: 600; color: var(--muted); font-size: 12.5px; display: inline-flex; align-items: center; gap: 4px;">Được làm ❤️ bởi <a href="https://zalo.me/0962794917" target="_blank" rel="noopener" style="color: var(--muted); text-decoration: none; font-weight: 700;">tuanminhole</a></p>
+        <p style="margin: 0 0 10px 0; font-weight: 600; color: var(--muted); font-size: 12.5px; display: inline-flex; align-items: center; gap: 4px;">Được làm ❤️ bởi <strong style="color: var(--muted); font-weight: 700;">tuandoctor</strong></p>
         <div class="socials" style="justify-content: center; margin-top: 0; display: flex; gap: 8px; width: 100%;">
           ${socials.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener" aria-label="${n}">${socialIcon(n)}</a>`).join('')}
         </div>
@@ -417,11 +417,11 @@ function remoteAccessPanel(s = {}) {
   // "Open" button uses. Hardcoding it meant any project whose gateway is not on 18789 got a tunnel
   // command missing the dashboard port, and the dashboard then simply failed to load with no clue why.
   const gwPort = Number(portOf(s.gatewayUrl, 18789));
-  const ports = Array.from(new Set([r.uiPort || 51789, gwPort, Number(portOf(s.routerUrl, 20128)), gwPort + 1]));
+  const ports = Array.from(new Set([r.uiPort || 51790, gwPort, Number(portOf(s.routerUrl, 20128)), gwPort + 1]));
   const cmd = `ssh ${ports.map((p) => `-L ${p}:127.0.0.1:${p}`).join(' ')} ${user}@${host}`;
   return `<details class="card" style="margin-top:12px;" ${r.headless ? 'open' : ''}>
     <summary style="cursor:pointer; font-weight:600;">🌐 ${t('Mở từ máy khác (VPS/server)', 'Open from another machine (VPS/server)')}</summary>
-    <p class="lead" style="margin-top:8px;">${t('Server không có trình duyệt — trên MÁY của bạn chạy lệnh này rồi mở', 'No browser on the server — on YOUR computer run this, then open')} <code>http://localhost:${r.uiPort || 51789}</code>:</p>
+    <p class="lead" style="margin-top:8px;">${t('Server không có trình duyệt — trên MÁY của bạn chạy lệnh này rồi mở', 'No browser on the server — on YOUR computer run this, then open')} <code>http://localhost:${r.uiPort || 51790}</code>:</p>
     <div style="display:flex; gap:8px;">
       <input readonly value="${escapeHtml(cmd)}" onclick="this.select()" style="flex:1; font-family:ui-monospace,monospace; font-size:12px; padding:8px 10px; border-radius:8px; border:1px solid rgba(255,255,255,.15); background:rgba(255,255,255,.03); color:inherit;" />
       <button class="secondary icon-btn2" type="button" data-copy="${escapeHtml(cmd)}">${actionIcon('link')}<span>${t('Copy', 'Copy')}</span></button>
@@ -491,7 +491,7 @@ function render() {
         <header class="top"><div><p class="eyebrow">${ui('installer')}</p><h1 id="app-page-title">${title()}</h1></div></header>
         <section class="panel">${content()}</section>
         <footer class="app-footer" style="margin-top: 40px; padding: 24px 0 10px 0; border-top: 1px solid var(--hair); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px;">
-          <p style="margin: 0; font-size: 13px; color: var(--muted);">Copyright © 2026 Được làm ❤️ bởi <a href="https://zalo.me/0962794917" target="_blank" rel="noopener" style="color: var(--muted); text-decoration: none; font-weight: 600;">tuanminhole</a>. Phát hành theo MIT.</p>
+          <p style="margin: 0; font-size: 13px; color: var(--muted);">Copyright © 2026 Được làm ❤️ bởi <strong style="color: var(--muted); font-weight: 600;">tuandoctor</strong>. Phát hành theo MIT.</p>
           <p style="margin: 0; font-size: 13px; color: var(--body); display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;">
             <span>Nếu công cụ này giúp ích cho bạn, hãy mời mình một ly cà phê nhé! ❤️</span>
             <button class="top-donate" data-donate="open" style="padding: 6px 12px; font-size: 11.5px; border-radius: 999px; display: inline-flex; align-items: center; border-color: var(--ok); background: rgba(46, 230, 166, 0.08); color: var(--ok);">
@@ -767,6 +767,17 @@ function dashboardView() {
       </div>
       <div class="project-tabs" style="display:flex; gap:8px; flex-wrap:wrap; padding-top:10px; border-top:1px solid rgba(255,255,255,0.06);">
         ${projects.length ? projects.map(p => `<button class="project-chip ${s.projectDir===p.projectDir?'active':''}" data-project-connect="${escapeHtml(p.projectDir)}" style="display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 999px; height: auto; min-height: 32px; border-width: 1px;"><b>${escapeHtml(fileBaseName(p.projectDir))}</b></button>`).join('') : `<p>${t('Ch\u01b0a c\u00f3 project','No projects')}</p>`}
+      </div>
+      <div class="dash-link-bar" style="display:flex; align-items:center; gap:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.06); flex-wrap:wrap;">
+        <span style="display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; color:var(--muted);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px; height:15px;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+          ${t('Link mở lại app','App link')}
+        </span>
+        <div style="display:flex; flex:1; min-width:0; gap:6px; align-items:center;">
+          <input id="dash-link-input" readonly value="${escapeHtml(location.href.replace(/\/$/,''))}" onclick="this.select()" style="flex:1; min-width:120px; font-family:ui-monospace,monospace; font-size:12.5px; padding:7px 12px; border-radius:8px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.04); color:inherit; cursor:text;" />
+          <button class="secondary icon-btn2" type="button" data-copy="${escapeHtml(location.href.replace(/\/$/,''))}" style="height:34px; padding:0 12px; font-size:12px; gap:5px; white-space:nowrap;">${actionIcon('link')}<span>${t('Copy','Copy')}</span></button>
+        </div>
+        <small style="width:100%; color:var(--muted); font-size:11.5px; opacity:.7;">${t('Bookmark hoặc copy link này để mở lại OpenClaw Setup bất cứ lúc nào.','Bookmark or copy this link to reopen OpenClaw Setup anytime.')}</small>
       </div>
     </section>
     
