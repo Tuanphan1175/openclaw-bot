@@ -343,7 +343,7 @@ Yes. You can edit the config JSON directly via the integrated File Editor in the
 
 ## 🙌 Author & Contributing
 
-Built by **[tuanminhhole (Kent)](https://github.com/tuanminhhole)** as an open gift for the community.
+Built by **[tuandoctor](https://github.com/Tuanphan1175)** as an open gift for the community.
 Suggestions and PRs are always welcome. If this saved you time, please ⭐ the repo so more people can find it!
 
 ---
@@ -353,24 +353,24 @@ Suggestions and PRs are always welcome. If this saved you time, please ⭐ the r
 Companion repos to build a complete, self-running AI assistant:
 
 **🚀 Setup & framework**
-- [openclaw-setup](https://github.com/tuanminhhole/openclaw-setup) — *(this repo)* Set up free AI bots with OpenClaw + 9Router (Telegram/Zalo/Messenger, Docker)
-- [vietbrain](https://github.com/tuanminhhole/vietbrain) — Vietnamese "Second Brain" framework for Obsidian (AI-ready)
+- [openclaw-setup](https://github.com/Tuanphan1175/openclaw-setup) — *(this repo)* Set up free AI bots with OpenClaw + 9Router (Telegram/Zalo/Messenger, Docker)
+- [vietbrain](https://github.com/Tuanphan1175/vietbrain) — Vietnamese "Second Brain" framework for Obsidian (AI-ready)
 
 **🔌 Plugins (runtime)**
-- [openclaw-fb-messenger](https://github.com/tuanminhhole/openclaw-fb-messenger) — Facebook Messenger channel (webhook + Graph API), installable from the Setup UI
-- [openclaw-telegram-multibot-relay](https://github.com/tuanminhhole/openclaw-telegram-multibot-relay) — Multibot Telegram relay, delegation & native cron reminders
-- [openclaw-zalo-connect](https://github.com/tuanminhhole/openclaw-zalo-connect) — Personal Zalo channel/runtime with QR login, native mentions and group actions
-- [openclaw-zalo-mod](https://github.com/tuanminhhole/openclaw-zalo-mod) — Zero-token Zalo group management (slash commands, anti-spam, warn, memory)
-- [openclaw-browser-automation](https://github.com/tuanminhhole/openclaw-browser-automation) — Smart Search & Browser Automation
-- [openclaw-facebook-crawler](https://github.com/tuanminhhole/openclaw-facebook-crawler) — Facebook data crawler
-- [openclaw-n8n-facebook-poster](https://github.com/tuanminhhole/openclaw-n8n-facebook-poster) — Auto-post to Facebook via n8n
+- [openclaw-fb-messenger](https://github.com/Tuanphan1175/openclaw-fb-messenger) — Facebook Messenger channel (webhook + Graph API), installable from the Setup UI
+- [openclaw-telegram-multibot-relay](https://github.com/Tuanphan1175/openclaw-telegram-multibot-relay) — Multibot Telegram relay, delegation & native cron reminders
+- [openclaw-zalo-connect](https://github.com/Tuanphan1175/openclaw-zalo-connect) — Personal Zalo channel/runtime with QR login, native mentions and group actions
+- [openclaw-zalo-mod](https://github.com/Tuanphan1175/openclaw-zalo-mod) — Zero-token Zalo group management (slash commands, anti-spam, warn, memory)
+- [openclaw-browser-automation](https://github.com/Tuanphan1175/openclaw-browser-automation) — Smart Search & Browser Automation
+- [openclaw-facebook-crawler](https://github.com/Tuanphan1175/openclaw-facebook-crawler) — Facebook data crawler
+- [openclaw-n8n-facebook-poster](https://github.com/Tuanphan1175/openclaw-n8n-facebook-poster) — Auto-post to Facebook via n8n
 
 **🧩 Skills**
-- [openclaw-learning-memory](https://github.com/tuanminhhole/openclaw-learning-memory) — Always-on memory context engine (injects curated MEMORY.md + USER.md into every turn, incl. groups)
-- [openclaw-skill-infographic](https://github.com/tuanminhhole/openclaw-skill-infographic) — Infographic generation
+- [openclaw-learning-memory](https://github.com/Tuanphan1175/openclaw-learning-memory) — Always-on memory context engine (injects curated MEMORY.md + USER.md into every turn, incl. groups)
+- [openclaw-skill-infographic](https://github.com/Tuanphan1175/openclaw-skill-infographic) — Infographic generation
 
 ---
 
 <div align="center">
-<sub>🦞 <b>openclaw-setup</b> · part of the <a href="https://github.com/tuanminhhole">tuanminhhole (Kent)</a> ecosystem · MIT License</sub>
+<sub>🦞 <b>openclaw-setup</b> · part of the <a href="https://github.com/Tuanphan1175">tuandoctor</a> ecosystem · MIT License</sub>
 </div>
