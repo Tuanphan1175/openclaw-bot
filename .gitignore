@@ -58,7 +58,10 @@ patch-*.js
 Thumbs.db
 
 # ===== Developer-only scripts (local use, not for repo) =====
-docs_dev/
+docs_dev/*
+!docs_dev/tests/
+docs_dev/tests/*
+!docs_dev/tests/build.mjs
 /bump-version.mjs
 /build.mjs
 /test-cli-output.mjs
