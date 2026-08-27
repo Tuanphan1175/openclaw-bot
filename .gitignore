@@ -2,6 +2,7 @@
 docker/openclaw/.env
 *.env
 *.env.*
+.secrets/
 
 # ===== Node =====
 node_modules/

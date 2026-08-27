@@ -7,7 +7,10 @@ services:
     env_file:
       - ../../.env
     depends_on:
-      - 9router
+      9router:
+        condition: service_started
+      sepay-license:
+        condition: service_healthy
     environment:
       - HOME=/home/node/project/.openclaw
       - OPENCLAW_HOME=/home/node/project/.openclaw
@@ -17,6 +20,7 @@ services:
       - OPENCLAW_BROWSER_HOST_OS=win
       - OPENCLAW_GATEWAY_PORT=18793
       - OPENCLAW_PORT=18793
+      - ZALO_MOD_LICENSE_SERVER_URL=http://sepay-license:8787
     tmpfs:
       - /home/node/project/.openclaw/plugin-runtime-deps
     extra_hosts:
@@ -27,9 +31,52 @@ services:
       - openclaw-state:/home/node/project/.openclaw/state
       - openclaw-plugins:/home/node/project/.openclaw/npm
       - openclaw-extensions:/home/node/project/.openclaw/extensions
+      - ./sepay-license/patch-zalo-mod.mjs:/opt/zalo-license/patch-zalo-mod.mjs:ro
+      - ./sepay-license/public-key.pem:/opt/zalo-license/public-key.pem:ro
     ports:
       - "127.0.0.1:18793:18793"
       - "127.0.0.1:18794:18794"  # zalo-mod dashboard
+  sepay-license:
+    image: node:22-slim
+    container_name: sepay-license-openclaw-bot
+    restart: unless-stopped
+    env_file:
+      - ../../.env
+    environment:
+      - PORT=8787
+      - DATA_DIR=/data
+      - LICENSE_PRIVATE_KEY_PATH=/run/secrets/license-private-key.pem
+      - LICENSE_ADMIN_TOKEN_PATH=/run/secrets/license-admin-token
+      - BANK_NAME=ACB
+      - BANK_ACCOUNT_NUMBER=903788
+      - BANK_ACCOUNT_NAME=PHAN ANH TUAN
+    command: ["node", "/app/server.mjs"]
+    volumes:
+      - ./sepay-license:/app:ro
+      - sepay-license-data:/data
+    secrets:
+      - source: license_private_key
+        target: license-private-key.pem
+      - source: license_admin_token
+        target: license-admin-token
+    ports:
+      - "127.0.0.1:18795:8787"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+  cloudflared-sepay:
+    image: cloudflare/cloudflared:2026.5.2
+    container_name: cloudflared-sepay-openclaw-bot
+    restart: unless-stopped
+    depends_on:
+      sepay-license:
+        condition: service_healthy
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    command: ["tunnel", "--no-autoupdate", "run"]
   9router:
     image: node:22-slim
     container_name: 9router-openclaw-bot
@@ -59,3 +106,10 @@ volumes:
   openclaw-plugins:
   openclaw-extensions:
   openclaw-state:
+  sepay-license-data:
+
+secrets:
+  license_private_key:
+    file: ../../.secrets/license-private-key.pem
+  license_admin_token:
+    file: ../../.secrets/license-admin-token

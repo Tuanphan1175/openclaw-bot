@@ -2060,3 +2060,9 @@ body:has(.modal-backdrop) .bottom{display:none!important}
 .feature-switch span{width:42px;height:24px}
 .feature-switch span:after{top:2px;left:2px;width:18px;height:18px}
 .feature-switch input:checked + span:after{left:22px}
+
+/* Single donation QR: preserve the portrait image without cropping. */
+.donate-grid.donate-grid--single{grid-template-columns:minmax(0,520px)!important;justify-content:center}
+.donate-grid--single article{width:100%!important;max-width:520px!important}
+.donate-grid--single .qr-frame{aspect-ratio:1111/1280}
+.donate-grid--single .qr-frame img{object-fit:contain!important}
