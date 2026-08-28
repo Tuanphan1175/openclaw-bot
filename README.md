@@ -27,16 +27,6 @@
 
 ---
 
-<div align="center">
-  <a href="https://www.youtube.com/watch?v=hPusYX-5Pmw">
-    <img src="https://img.youtube.com/vi/hPusYX-5Pmw/maxresdefault.jpg" alt="Watch the OpenClaw setup video" width="820" />
-  </a>
-  <br />
-  <strong>▶ Watch the OpenClaw + Zalo setup video on YouTube</strong>
-</div>
-
----
-
 ## 🆕 What's New in v5.16.0
 
 - 🖥️ **"Control PC" — let the bot open Chrome & apps on your machine**: a new toggle on each bot card turns on the ability for the bot to open Chrome or an allow-listed app (TeamViewer, Zalo, …) on the computer running it. **Off by default**, token-gated, allow-list only, desktop-only.

@@ -27,16 +27,6 @@
 
 ---
 
-<div align="center">
-  <a href="https://www.youtube.com/watch?v=hPusYX-5Pmw">
-    <img src="https://img.youtube.com/vi/hPusYX-5Pmw/maxresdefault.jpg" alt="Xem video hướng dẫn cài OpenClaw" width="820" />
-  </a>
-  <br />
-  <strong>▶ Xem video hướng dẫn cài OpenClaw + Zalo trên YouTube</strong>
-</div>
-
----
-
 ## 🆕 Có gì mới trong v5.16.0
 
 - 🖥️ **"Điều khiển máy" — cho bot mở Chrome & ứng dụng trên máy bạn**: nút mới trên thẻ mỗi bot, bật lên là bot mở được Chrome hoặc app trong danh sách cho phép (TeamViewer, Zalo, …) trên máy đang chạy bot. **Mặc định TẮT**, cần token, chỉ giới hạn danh sách bạn khai, chỉ dùng trên máy có màn hình.
