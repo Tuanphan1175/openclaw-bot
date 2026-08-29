@@ -350,7 +350,7 @@ Companion repos to build a complete, self-running AI assistant:
 - [openclaw-fb-messenger](https://github.com/Tuanphan1175/openclaw-fb-messenger) — Facebook Messenger channel (webhook + Graph API), installable from the Setup UI
 - [openclaw-telegram-multibot-relay](https://github.com/Tuanphan1175/openclaw-telegram-multibot-relay) — Multibot Telegram relay, delegation & native cron reminders
 - [openclaw-zalo-connect](https://github.com/Tuanphan1175/openclaw-zalo-connect) — Personal Zalo channel/runtime with QR login, native mentions and group actions
-- [openclaw-zalo-mod](https://github.com/tuanminhhole/openclaw-zalo-mod) — Zero-token Zalo group management (slash commands, anti-spam, warn, memory)
+- [openclaw-zalo-mod](https://github.com/tuanminhhole/openclaw-zalo-mod) — Zero-token Zalo group management (slash commands, anti-spam, warn, memory) · [Zalo Mod + SePay dashboard](http://127.0.0.1:18794/dashboard) *(requires the VPS SSH tunnel)*
 - [openclaw-browser-automation](https://github.com/Tuanphan1175/openclaw-browser-automation) — Smart Search & Browser Automation
 - [openclaw-facebook-crawler](https://github.com/Tuanphan1175/openclaw-facebook-crawler) — Facebook data crawler
 - [openclaw-n8n-facebook-poster](https://github.com/Tuanphan1175/openclaw-n8n-facebook-poster) — Auto-post to Facebook via n8n
