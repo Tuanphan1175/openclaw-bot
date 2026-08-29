@@ -1,7 +1,7 @@
 import http from 'http';
 import fs, { createReadStream, existsSync, readFileSync, promises as fsp } from 'fs';
 import { createRequire } from 'module';
-import { basename, dirname, extname, join, normalize, resolve } from 'path';
+import { basename, delimiter, dirname, extname, join, normalize, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { spawn, execFile, execFileSync } from 'child_process';
 import os from 'os';
@@ -655,6 +655,18 @@ function resolveBinPath(cmd) {
   if (existsSync(localExe)) return localExe;
   const nodeModulesBin = join(process.cwd(), 'node_modules', '.bin', process.platform === 'win32' ? `${cmd}.cmd` : cmd);
   if (existsSync(nodeModulesBin)) return nodeModulesBin;
+  // npm global shims live in %APPDATA%\npm on Windows, which is normally present in PATH but
+  // cannot be launched as a bare name by spawn(..., { shell: false }). Resolve the real shim so
+  // native OpenClaw commands work from the Setup process as well as from an interactive shell.
+  for (const dir of String(process.env.PATH || '').split(delimiter).filter(Boolean)) {
+    const candidates = process.platform === 'win32'
+      ? [`${cmd}.cmd`, `${cmd}.exe`, `${cmd}.bat`, cmd]
+      : [cmd];
+    for (const name of candidates) {
+      const candidate = join(dir.replace(/^"|"$/g, ''), name);
+      if (existsSync(candidate)) return candidate;
+    }
+  }
   return cmd;
 }
 
@@ -1149,7 +1161,10 @@ async function syncRuntimeState(projectDir, { full = false } = {}) {
   state.routerPort = rt.routerPort;
   state.gatewayUrl = rt.gatewayUrl;
   state.routerUrl = rt.routerUrl;
-  state.mode = state.mode || rt.mode;
+  // The selected project owns the deploy mode. Keeping the previous project's mode here
+  // makes a native project inherit "docker" after switching tabs, which sends Zalo login
+  // down the docker-compose path.
+  state.mode = rt.mode;
   state.syncSource = rt.syncSource || 'config';
   state.installed = true;
   // Auto-sync Docker files if outdated — only on first sync (or forced); the version stamp gate
@@ -2363,8 +2378,15 @@ async function startZaloConnectLogin(projectDir, accountId = 'default') {
   const runAttempt = () => {
     attempt++;
     if (attempt > 1) sendLog(`[zalo-connect] Retry ${attempt}/${MAX_ATTEMPTS}...`);
+    const nativeLogin = native
+      ? ocArgv(projectDir, ['channels', 'login', '--channel', 'zalo-connect', '--account', accountId, '--verbose'])
+      : null;
     const child = native
-      ? spawn(resolveBinPath('openclaw'), ['channels', 'login', '--channel', 'zalo-connect', '--account', accountId, '--verbose'], { cwd: projectDir, shell: false, windowsHide: true, env: { ...process.env, ...nativeEnv(projectDir) } })
+      ? spawn(nativeLogin.cmd, nativeLogin.args, {
+          ...nativeLogin.opts,
+          windowsHide: true,
+          env: { ...process.env, ...(nativeLogin.opts.env || {}) },
+        })
       : spawn('docker', ['exec', botContainer, 'sh', '-lc', loginCmd], { cwd: projectDir, shell: false, windowsHide: true });
     zaloLoginChild = child;
     child.stdout.on('data', (d) => String(d).split(/\r?\n/).filter(Boolean).forEach(handleLine));
@@ -2655,6 +2677,9 @@ function projectDeployMode(projectDir) {
   if (!dir) return state.mode || 'docker';
   if (existsSync(nativeMarkerPath(dir))) return 'native';
   if (existsSync(join(dir, 'docker', 'openclaw', 'docker-compose.yml'))) return 'docker';
+  // Older/global native installs predate native.json. A real OpenClaw config without a
+  // compose file is sufficient evidence that this is a native project.
+  if (existsSync(join(dir, '.openclaw', 'openclaw.json'))) return 'native';
   return state.mode || 'docker';
 }
 
@@ -2666,6 +2691,12 @@ function isNativeProject(projectDir) {
 function nativeServiceLabel(projectDir) {
   const meta = readNativeMeta(projectDir);
   if (meta && meta.label) return meta.label;
+  // A global Windows install created by `openclaw gateway install` uses this fixed task name.
+  // Treating it like a Setup-managed per-project service makes the post-Zalo-login restart stop
+  // the live gateway and then look for a non-existent `ai.openclaw.gateway.<folder>` task.
+  if (process.platform === 'win32' && existsSync(join(projectDir || '', '.openclaw', 'gateway.cmd'))) {
+    return 'OpenClaw Gateway';
+  }
   const id = slugify(basename(projectDir || 'openclaw'), 'bot');
   return `ai.openclaw.gateway.${id}`;
 }
@@ -2696,7 +2727,19 @@ function nativeEnv(projectDir, extra = {}) {
 /** Resolve `openclaw <args>` for whichever runtime this project uses. */
 function ocArgv(projectDir, args) {
   if (isNativeProject(projectDir)) {
-    return { cmd: 'openclaw', args, opts: { cwd: projectDir, env: nativeEnv(projectDir) } };
+    const shim = resolveBinPath('openclaw');
+    const npmEntrypoint = process.platform === 'win32' && /\.cmd$/i.test(shim)
+      ? join(dirname(shim), 'node_modules', 'openclaw', 'openclaw.mjs')
+      : '';
+    // Execute the JS entrypoint directly on Windows. A .cmd shim needs cmd.exe, while shell:true
+    // concatenates arguments and emits Node's DEP0190 security warning.
+    const cmd = npmEntrypoint && existsSync(npmEntrypoint) ? process.execPath : shim;
+    const nativeArgs = npmEntrypoint && existsSync(npmEntrypoint) ? [npmEntrypoint, ...args] : args;
+    return {
+      cmd,
+      args: nativeArgs,
+      opts: { cwd: projectDir, env: nativeEnv(projectDir), shell: false },
+    };
   }
   return { cmd: 'docker', args: ['exec', getBotContainerName(projectDir), 'openclaw', ...args], opts: { cwd: projectDir } };
 }
@@ -2746,7 +2789,7 @@ function migrationLeaseDeadline(text = '') {
 async function ocDaemon(projectDir, verb, extraArgs = []) {
   const args = ['daemon', verb, ...extraArgs];
   sendLog(`$ openclaw ${args.join(' ')}`);
-  const out = await runCapture('openclaw', args, { cwd: projectDir, env: nativeEnv(projectDir), shell: false, timeout: 120000 });
+  const out = await ocCapture(projectDir, args, { timeout: 120000 });
   const text = `${out.stdout || ''}\n${out.stderr || ''}`;
   for (const line of text.split(/\r?\n/).map((l) => l.trimEnd()).filter(Boolean)) sendLog(line);
   return { ...out, text };
@@ -2948,9 +2991,15 @@ async function ensureNativePlugins(projectDir, { restart = false } = {}) {
   }
   let cfg = {};
   try { cfg = JSON.parse(await fsp.readFile(join(projectDir, '.openclaw', 'openclaw.json'), 'utf8')); } catch {}
-  // learning-memory backs plugins.slots.contextEngine for every bot; zalo-connect only when a bot
-  // actually declares the channel (mirrors docker-gen's `if (zaloBackend === 'zalo-connect')`).
-  const wanted = new Set(['learning-memory']);
+  // Install learning-memory only when this project actually declares it. Older/global native
+  // projects may use another memory plugin (for example claude-mem); forcing an unrelated context
+  // engine into those projects is unnecessary and can fail before Zalo login even starts.
+  const wanted = new Set();
+  const contextEngine = cfg?.plugins?.slots?.contextEngine;
+  if (contextEngine === 'learning-memory' || cfg?.plugins?.entries?.['learning-memory']) {
+    wanted.add('learning-memory');
+  }
+  // zalo-connect is required only when a bot actually declares the channel.
   if (cfg?.channels?.[ZALO_CHANNEL_ID] || cfg?.plugins?.entries?.[ZALO_PLUGIN_ID]) wanted.add(ZALO_PLUGIN_ID);
   const installed = [];
   for (const id of wanted) {
